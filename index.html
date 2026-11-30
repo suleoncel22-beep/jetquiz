@@ -103,6 +103,22 @@ tr.me td{background:var(--hi);font-weight:700}
 .chk{display:flex;gap:8px;align-items:center;font-weight:600;margin:4px 0 0}.chk input{width:20px;height:20px;accent-color:var(--ink)}
 .exit{padding:8px 14px;font-size:15px;min-height:40px}
 .exit[data-arm]{background:var(--a0);color:#fff;border-color:var(--a0)}
+
+.chatfab{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;align-items:center;gap:8px;background:var(--ink);color:var(--paper);border:0;border-radius:999px;padding:12px 18px;font:700 17px "Barlow Condensed",sans-serif;letter-spacing:.04em;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.chatfab .bd{background:var(--jet);color:#fff;border-radius:999px;min-width:22px;padding:1px 7px;font-size:14px;text-align:center}
+.chatbox{position:fixed;right:16px;bottom:16px;z-index:60;width:340px;height:440px;max-height:calc(100vh - 32px);display:flex;flex-direction:column;background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:0 8px 28px rgba(0,0,0,.3)}
+.chathead{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:2px solid var(--ink);font:700 18px "Barlow Condensed",sans-serif;letter-spacing:.05em;text-transform:uppercase}
+.chatlog{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.cm{max-width:85%;padding:6px 10px;border:1px solid var(--line);background:var(--bg);word-wrap:break-word;align-self:flex-start}
+.cm b{display:block;font:700 13px "Barlow Condensed",sans-serif;color:var(--jetd);letter-spacing:.03em}
+.cm.me{align-self:flex-end;background:var(--hi)}
+.cm.sys{align-self:center;background:none;border:0;color:var(--mute);font-size:13px;padding:2px}
+.chatform{display:flex;gap:6px;padding:8px;border-top:2px solid var(--ink)}
+.chatform input{flex:1;margin:0;min-width:0}
+.chatform .btn{padding:8px 14px}
+.quick{display:flex;gap:4px;padding:6px 8px 0;flex-wrap:wrap}
+.quick button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:3px 9px;font-size:16px;cursor:pointer}
+@media (max-width:640px){.chatbox{left:0;right:0;bottom:0;width:auto;height:60vh;border-width:2px 0 0}.wrap{padding-bottom:80px}}
 </style>
 </head>
 <body>
@@ -232,6 +248,13 @@ tr.me td{background:var(--hi);font-weight:700}
 
  <div class="tbk"><div><b>JET FUEL (KEROSENE) PRODUCTION · 0.5 Mt/y Jet A-1</b>CED 413 Chemical Process Design · Gebze Teknik Üniversitesi</div><div><b>GRUP 4</b>Bilgi yarışması</div><div><b id="conn">—</b>Bağlantı</div></div>
 </div>
+<button id="chatFab" class="chatfab hide" aria-label="Sohbeti aç">SOHBET <span id="chatBadge" class="bd hide"></span></button>
+<aside id="chatBox" class="chatbox hide" aria-label="Sohbet">
+ <div class="chathead"><span>Sohbet</span><button id="chatClose" class="chip">Kapat</button></div>
+ <div id="chatLog" class="chatlog"></div>
+ <div class="quick" id="quick"></div>
+ <form id="chatForm" class="chatform"><input id="chatIn" type="text" maxlength="200" placeholder="Mesaj yaz…" autocomplete="off"><button class="btn" type="submit">Gönder</button></form>
+</aside>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -441,6 +464,27 @@ function reveal(){
 }
 function board(){return Object.entries(H.players).map(([peer,P])=>({peer,name:P.name,score:P.score,right:P.right,avg:P.right?Math.round(P.time/P.right/100)/10:null})).sort((a,b)=>b.score-a.score||(a.avg??99)-(b.avg??99)).slice(0,30)}
 
+/* ---------- chat ---------- */
+let chat=[],chatOpen=false,unread=0,lastChat={};
+function addChat(m){if(!m||typeof m.txt!=="string")return;chat.push({p:String(m.p||""),n:String(m.n||"").slice(0,18),txt:m.txt.slice(0,200),sys:!!m.sys});if(chat.length>80)chat.shift();if(!chatOpen&&!m.sys&&m.p!==myPeer)unread++;drawChat()}
+function drawChat(){const L=$("chatLog");L.innerHTML=chat.map(m=>m.sys?`<div class="cm sys">${esc(m.txt)}</div>`:`<div class="cm ${m.p===myPeer?"me":""}"><b>${esc(m.n)}${m.p===myPeer?" (sen)":""}</b>${esc(m.txt)}</div>`).join("")||`<div class="cm sys">Henüz mesaj yok. İlk mesajı sen yaz!</div>`;L.scrollTop=L.scrollHeight;$("chatBadge").textContent=unread>9?"9+":unread;$("chatBadge").classList.toggle("hide",!unread)}
+function chatOut(m){
+ if(mode==="room"&&room)room.emit("chat",m).catch(()=>{});
+ if(mode==="p2p")for(const c of Object.values(conns)){try{if(c.conn.open)c.conn.send({t:"chat",m})}catch(e){}}
+}
+function hostChat(p,n,txt,sys){txt=String(txt||"").trim().slice(0,200);if(!txt)return;const m={p,n,txt,sys:!!sys};addChat(m);chatOut(m)}
+function sendChat(txt){
+ txt=String(txt||"").trim().slice(0,200);if(!txt)return;
+ if(role==="host")hostChat(myPeer,myName||"Sunucu",txt);
+ else if(mode==="p2p"&&hostConn){try{hostConn.send({t:"chat",txt})}catch(e){}}
+ else if(mode==="room"&&room){const m={p:myPeer,n:myName,txt};room.emit("chat",m).catch(()=>{});addChat(m)}
+}
+function chatVis(v){const on=(v==="lobby"||v==="play"||v==="end")&&mode!=="solo";$("chatFab").classList.toggle("hide",!on||chatOpen);$("chatBox").classList.toggle("hide",!on||!chatOpen)}
+function openChat(o){chatOpen=o;if(o)unread=0;drawChat();chatVis(view());if(o)setTimeout(()=>$("chatIn").focus(),50)}
+$("chatFab").onclick=()=>openChat(true);$("chatClose").onclick=()=>openChat(false);
+$("chatForm").onsubmit=e=>{e.preventDefault();sendChat($("chatIn").value);$("chatIn").value=""};
+$("quick").innerHTML=["👍","😂","🔥","😮","👏","GG"].map(q=>`<button type="button" data-q="${q}">${q}</button>`).join("");
+$("quick").onclick=e=>{const b=e.target.closest("[data-q]");if(b)sendChat(b.dataset.q)};
 /* ---------- p2p (website) ---------- */
 const PFX="g4jet-ced413-";
 function hostP2P(){
@@ -460,12 +504,17 @@ function onHostData(c,d){
  if(d.t==="join"){
   const name=String(d.name||"").trim().slice(0,18);if(!name)return;
   if(H){const old=Object.keys(H.players).find(k=>k!==c.peer&&!conns[k]&&k!=="host"&&H.players[k].name===name);if(old){H.players[c.peer]=H.players[old];delete H.players[old]}}
-  conns[c.peer]={conn:c,name};ensurePlayers();pub();
+  const isNew=!conns[c.peer];conns[c.peer]={conn:c,name};ensurePlayers();pub();
+  try{c.send({t:"chatlog",L:chat.slice(-40)})}catch(e){}
+  if(isNew)hostChat("","",name+" katıldı",true);
  }else if(d.t==="ans"){
   if(conns[c.peer]&&H&&d.qid===S.qid&&Number.isInteger(d.ans)&&d.ans>=0&&d.ans<4)record(c.peer,d.ans,Date.now()-H.qStart);
+ }else if(d.t==="chat"){
+  const now=Date.now();if(!conns[c.peer]||now-(lastChat[c.peer]||0)<250)return;lastChat[c.peer]=now;
+  hostChat(c.peer,conns[c.peer].name,d.txt);
  }else if(d.t==="leave")dropConn(c.peer,true);
 }
-function dropConn(id,leaving){const c=conns[id];if(!c)return;delete conns[id];if(leaving&&H)delete H.players[id];try{c.conn.close()}catch(e){};if(S.phase==="q")S.np=roster().length;pub()}
+function dropConn(id,leaving){const c=conns[id];if(!c)return;delete conns[id];if(c.name)hostChat("","",c.name+" ayrıldı",true);if(leaving&&H)delete H.players[id];try{c.conn.close()}catch(e){};if(S.phase==="q")S.np=roster().length;pub()}
 function joinP2P(code){
  if(!window.Peer){homeMsg("Bağlantı kütüphanesi yüklenemedi; internet bağlantını kontrol et.");return}
  homeMsg("Bağlanıyor…");$("joinBtn").disabled=true;
@@ -475,7 +524,7 @@ function joinP2P(code){
  peer.on("open",id=>{
   myPeer=id;hostConn=peer.connect(PFX+code,{reliable:true});
   hostConn.on("open",()=>{clearTimeout(tm);hostConn.send({t:"join",name:myName});role="player";joined=true;pin=code;$("joinBtn").disabled=false;homeMsg("");setConn("Bağlı · oyuncu");render()});
-  hostConn.on("data",d=>{if(d&&d.t==="state"&&role==="player")apply(d.S)});
+  hostConn.on("data",d=>{if(!d||role!=="player")return;if(d.t==="state")apply(d.S);else if(d.t==="chat")addChat(d.m);else if(d.t==="chatlog"){chat=[];(d.L||[]).forEach(addChat);if(chatOpen)unread=0;drawChat()}});
   hostConn.on("close",()=>{if(role==="player"){role=null;joined=false;S={phase:"closed",why:"lost"};setConn("—");render()}});
  });
  peer.on("error",e=>{clearTimeout(tm);if(role==="player")return;fail(e.type==="peer-unavailable"?"Bu PIN ile açık bir oyun yok.":"Bağlantı hatası ("+e.type+").")});
@@ -507,6 +556,7 @@ $("soloBtn").onclick=()=>{if(!getName())myName="Ben";mode="solo";role="host";joi
 /* ---------- leaving ---------- */
 function armed(btn,fn){if(btn.dataset.arm){delete btn.dataset.arm;fn();return}btn.dataset.arm="1";const t=btn.textContent;btn.textContent="Emin misin? Tekrar bas";setTimeout(()=>{if(btn.dataset.arm){delete btn.dataset.arm;btn.textContent=t}},3000)}
 function goHome(){
+ chat=[];unread=0;chatOpen=false;drawChat();
  clearInterval(bcast);H=null;role=null;joined=false;conns={};hostConn=null;myAns=null;myQid=null;S={phase:"lobby"};
  if(peer){try{peer.destroy()}catch(e){}peer=null}
  if(mode==="solo")mode=IN_ART?"room":"p2p";
@@ -563,7 +613,7 @@ function view(){
 }
 function exitLabel(){return role==="host"?(mode==="solo"?"Çık":"Oyunu kapat"):"Oyundan çık"}
 function render(){
- const v=view();show(v);
+ const v=view();show(v);chatVis(v);
  for(const id of ["exitLobby","exitPlay","exitEnd"])if(!$(id).dataset.arm)$(id).textContent=exitLabel();
  if(v==="home"){
   $("pinRow").classList.toggle("hide",mode==="room");
@@ -633,6 +683,7 @@ if(IN_ART)(async()=>{
  room=r;
  try{canHost=u?!!(await u.canEdit()):false}catch(e){canHost=false}
  room.on("state",m=>{if(m.isMe&&m.sameTab)return;if(role==="host")return;if(!joined&&m.data&&m.data.phase!=="closed"){S=m.data;return}apply(m.data)});
+ room.on("chat",m=>{if(m.isMe&&m.sameTab)return;addChat(m.data)});
  room.onPeers(ch=>{
   const me=ch.peers.find(p=>p.isMe&&p.sameTab);if(me)myPeer=me.peer;
   if(role==="host"){scan(ch.updated.concat(ch.joined));if(ch.joined.length||ch.left.length||ch.updated.length)pub()}
