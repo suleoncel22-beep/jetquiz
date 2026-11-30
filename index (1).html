@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grup 4 Bilgi Yarışması</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: a serious engineering sheet that turns into a game show — calm ink, strong signals.
+IDEA: the group's own PFD drawing: title block, unit boundaries, equipment tags, stream diamonds, stream table.
+PICTURE: a mini PFD of the plant (crude → CDU → hydrotreater → stripper → Jet A-1); the unit of the question lights up; final podium = three TK-302 tanks filled to each score.
+COLOUR and TYPE: drawing white and ink, one process blue for lines, Jet A-1 straw for product; answers in four signal colours; Barlow Condensed + Barlow.
+LAYOUT: one sheet, max 960px, title block at the bottom-right like a real drawing; stacks on phones.
+*/
+:root{color-scheme:light dark;--bg:light-dark(#eef0ec,#0d1113);--paper:light-dark(#fff,#151a1d);--ink:light-dark(#111518,#e7ebe8);--mute:light-dark(#5a636a,#98a2a8);--grid:light-dark(#e3e6e0,#1b2124);--rule:light-dark(#c9cec7,#2c3439);--line:light-dark(#1d4fb8,#6f9bff);--jet:#e9c46a;--jetd:#b8901f;--hi:light-dark(#fff4cf,#3a3115);
+ --a0:#c8283c;--a1:#1d4fb8;--a2:#0d7f4c;--a3:#d99a00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:960px;margin:0 auto;padding:clamp(12px,3vw,32px) max(3vw,10px) 40px}
+h1,h2,.cond{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,5.4vw,48px)}h2{font-size:clamp(22px,3.4vw,30px)}
+.sheet{background:var(--paper);border:2px solid var(--ink);outline:1px solid var(--ink);outline-offset:5px;margin:6px;position:relative;
+ background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.zone{position:absolute;font:600 11px "Barlow Condensed";color:var(--mute);letter-spacing:0}
+.inner{padding:clamp(14px,3vw,28px)}
+.head{display:flex;justify-content:space-between;gap:16px;align-items:end;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:12px}
+.head p{margin:4px 0 0;color:var(--mute)}
+.stamp{font-family:"Barlow Condensed";font-weight:700;font-size:15px;border:2px solid var(--line);color:var(--line);padding:4px 10px;transform:rotate(-3deg)}
+.pfd{width:100%;height:auto;display:block;margin:14px 0 6px;color:var(--ink)}
+.pfd .ln{stroke:var(--line)}.pfd .eq{fill:var(--paper);stroke:var(--ink)}
+.pfd .ub{fill:transparent;stroke:var(--mute);stroke-dasharray:6 5;transition:fill .3s}
+.pfd .ul{fill:var(--mute)}
+.pfd .tg{font:700 13px "Barlow Condensed";fill:var(--ink)}
+.pfd .sn{font:700 11px "Barlow Condensed";fill:var(--ink)}
+.pfd .dm{fill:var(--paper);stroke:var(--ink)}
+.pfd .jet{fill:var(--jet)}
+.pfd[data-u=u100] .u100 .ub,.pfd[data-u=u200] .u200 .ub,.pfd[data-u=u300] .u300 .ub,.pfd[data-u=all] .ub{fill:var(--hi);stroke:var(--ink);stroke-dasharray:none}
+.pfd[data-u=u100] .u100 .ul,.pfd[data-u=u200] .u200 .ul,.pfd[data-u=u300] .u300 .ul,.pfd[data-u=all] .ul{fill:var(--ink)}
+.pfd.mini{margin:0 0 10px}
+label{font-weight:600;display:block;margin:14px 0 6px}
+input[type=text]{width:100%;font:inherit;font-size:18px;padding:11px 14px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);border-radius:0}
+button{font:inherit;font-weight:700;cursor:pointer;min-height:44px;border-radius:0}
+button:focus-visible,input:focus-visible{outline:3px solid var(--line);outline-offset:2px}
+.btn{background:var(--ink);color:var(--paper);border:2px solid var(--ink);padding:10px 22px;font-size:17px}
+.btn.alt{background:var(--paper);color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{border:2px solid var(--ink);background:var(--paper);color:var(--ink);padding:5px 12px;font-weight:600;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.chip small{font-weight:500;opacity:.7}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;margin-top:6px}
+.box{border:2px solid var(--ink);background:var(--paper);padding:14px 16px}
+.box h2{font-size:22px;border-bottom:2px solid var(--ink);margin:-14px -16px 12px;padding:8px 16px;background:var(--ink);color:var(--paper)}
+.players{display:flex;flex-wrap:wrap;gap:8px}
+.stm{display:inline-flex;align-items:center;gap:6px;font:600 17px "Barlow Condensed"}
+.stm i{flex:none;width:22px;height:22px;display:grid;place-items:center;font:700 11px "Barlow Condensed";font-style:normal;border:1.5px solid var(--ink);transform:rotate(45deg);background:var(--paper)}
+.stm i b{transform:rotate(-45deg)}
+.stm.me i{background:var(--jet);color:#1a1400;border-color:var(--jetd)}
+.mute{color:var(--mute)}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.tagbox{display:inline-flex;border:2px solid var(--ink);background:var(--paper);font-family:"Barlow Condensed";font-weight:700}
+.tagbox span{padding:3px 10px}.tagbox span+span{border-left:2px solid var(--ink);font-weight:600}
+.clock{font-family:"Barlow Condensed";font-size:clamp(40px,8vw,60px);line-height:1;font-variant-numeric:tabular-nums;min-width:2ch;text-align:right}
+.gauge{position:relative;height:16px;border:2px solid var(--ink);background:var(--paper);margin:10px 0 18px;
+ background-image:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),var(--rule) calc(10% - 1px) 10%)}
+.gauge i{position:absolute;inset:0 auto 0 0;background:var(--line);width:100%;transition:width .1s linear}
+.gauge.low i{background:var(--a0)}
+.qtext{font-size:clamp(21px,3.4vw,29px);font-weight:600;line-height:1.28;margin:0 0 20px;text-wrap:pretty}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{display:flex;gap:14px;align-items:center;text-align:left;padding:14px 16px;min-height:84px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);font-size:18px;line-height:1.25;font-weight:600;position:relative}
+.opt::before{content:"";position:absolute;inset:0 auto 0 0;width:8px;background:var(--c)}
+.opt .k{flex:none;margin-left:6px;width:32px;height:32px;display:grid;place-items:center;background:var(--c);color:#fff;font-family:"Barlow Condensed";font-size:19px;transform:rotate(45deg)}
+.opt .k b{transform:rotate(-45deg)}
+.o0{--c:var(--a0)}.o1{--c:var(--a1)}.o2{--c:var(--a2)}.o3{--c:var(--a3)}
+.opt:not(:disabled):hover{background:var(--hi)}
+.opt.dim{opacity:.35}.opt.pick{background:var(--hi);box-shadow:inset 0 0 0 3px var(--c)}
+.opt.right{opacity:1;background:var(--c);color:#fff;border-color:var(--c)}.opt.right .k{background:#fff;color:var(--c)}
+.opt .n{margin-left:auto;font-family:"Barlow Condensed";font-size:22px;flex:none}
+.note{margin-top:16px;padding:12px 14px;border:2px solid var(--ink);border-left-width:8px;background:var(--paper)}
+.res{font-family:"Barlow Condensed";font-size:clamp(28px,5vw,40px)}
+.ok{color:var(--a2)}.no{color:var(--a0)}
+table{width:100%;border-collapse:collapse;margin-top:10px;background:var(--paper);border:2px solid var(--ink)}
+th{background:var(--ink);color:var(--paper);font:600 15px "Barlow Condensed";text-align:left;padding:7px 8px}
+td{padding:7px 8px;border-top:1px solid var(--rule)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.me td{background:var(--hi);font-weight:700}
+.tanks{width:100%;height:auto;display:block;margin:10px 0}
+.tbk{display:grid;grid-template-columns:minmax(0,1fr) auto auto;border:2px solid var(--ink);margin:10px 6px 0;background:var(--paper);font-family:"Barlow Condensed";font-size:14px}
+.tbk>div{padding:6px 10px;border-left:2px solid var(--ink)}.tbk>div:first-child{border-left:0}
+.tbk b{display:block;font-size:17px}
+.hide{display:none!important}
+@media(max-width:700px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.opts{grid-template-columns:minmax(0,1fr)}.opt{min-height:62px;font-size:17px}.tbk{grid-template-columns:minmax(0,1fr)}.tbk>div{border-left:0;border-top:2px solid var(--ink)}.tbk>div:first-child{border-top:0}.stamp{display:none}}
+@media(prefers-reduced-motion:reduce){.gauge i,.pfd .ub{transition:none}}
+.pin{font:700 clamp(56px,12vw,96px)/1 "Barlow Condensed";letter-spacing:.06em}
+.pinbox{display:flex;justify-content:space-between;gap:18px;align-items:center;flex-wrap:wrap;border:2px solid var(--ink);background:var(--hi);padding:14px 18px;margin-top:16px}
+.pinbox code{font-size:14px;overflow-wrap:anywhere}
+.qr{background:#fff;padding:8px;line-height:0}.qr:empty{display:none}.qr img,.qr canvas{width:150px;height:150px}
+.pinin{font:700 28px "Barlow Condensed"!important;letter-spacing:.2em;text-align:center}
+.chk{display:flex;gap:8px;align-items:center;font-weight:600;margin:4px 0 0}.chk input{width:20px;height:20px;accent-color:var(--ink)}
+.exit{padding:8px 14px;font-size:15px;min-height:40px}
+.exit[data-arm]{background:var(--a0);color:#fff;border-color:var(--a0)}
+
+.chatfab{position:fixed;right:16px;bottom:16px;z-index:50;display:flex;align-items:center;gap:8px;background:var(--ink);color:var(--paper);border:0;border-radius:999px;padding:12px 18px;font:700 17px "Barlow Condensed",sans-serif;letter-spacing:.04em;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.chatfab .bd{background:var(--jet);color:#fff;border-radius:999px;min-width:22px;padding:1px 7px;font-size:14px;text-align:center}
+.chatbox{position:fixed;right:16px;bottom:16px;z-index:60;width:340px;height:440px;max-height:calc(100vh - 32px);display:flex;flex-direction:column;background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:0 8px 28px rgba(0,0,0,.3)}
+.chathead{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:2px solid var(--ink);font:700 18px "Barlow Condensed",sans-serif;letter-spacing:.05em;text-transform:uppercase}
+.chatlog{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.cm{max-width:85%;padding:6px 10px;border:1px solid var(--line);background:var(--bg);word-wrap:break-word;align-self:flex-start}
+.cm b{display:block;font:700 13px "Barlow Condensed",sans-serif;color:var(--jetd);letter-spacing:.03em}
+.cm.me{align-self:flex-end;background:var(--hi)}
+.cm.sys{align-self:center;background:none;border:0;color:var(--mute);font-size:13px;padding:2px}
+.chatform{display:flex;gap:6px;padding:8px;border-top:2px solid var(--ink)}
+.chatform input{flex:1;margin:0;min-width:0}
+.chatform .btn{padding:8px 14px}
+.quick{display:flex;gap:4px;padding:6px 8px 0;flex-wrap:wrap}
+.quick button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:3px 9px;font-size:16px;cursor:pointer}
+@media (max-width:640px){.chatbox{left:0;right:0;bottom:0;width:auto;height:60vh;border-width:2px 0 0}.wrap{padding-bottom:80px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<template id="pfdT">
+<svg class="pfd" viewBox="0 0 960 250" role="img" aria-label="Tesisin basitleştirilmiş PFD'si">
+ <defs><marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>
+ <g class="u100"><rect class="ub" x="70" y="14" width="300" height="222" stroke-width="1.5"/><text class="ul" x="80" y="32" font-family="Barlow Condensed" font-weight="700" font-size="14">UNIT 100 · HAM PETROL / CDU</text></g>
+ <g class="u200"><rect class="ub" x="380" y="14" width="270" height="222" stroke-width="1.5"/><text class="ul" x="390" y="32" font-family="Barlow Condensed" font-weight="700" font-size="14">UNIT 200 · HİDROTREATİNG</text></g>
+ <g class="u300"><rect class="ub" x="660" y="14" width="222" height="222" stroke-width="1.5"/><text class="ul" x="670" y="32" font-family="Barlow Condensed" font-weight="700" font-size="14">UNIT 300 · SON İŞLEM</text></g>
+ <g fill="none" stroke-width="2.2" class="ln">
+  <path d="M42 196H92" marker-end="url(#arw)"/><path d="M146 196H170V150H186" marker-end="url(#arw)"/>
+  <path d="M232 150H262V200H284" marker-end="url(#arw)"/><path d="M262 120H305" stroke-dasharray="0"/>
+  <path d="M338 120H360V176H408" marker-end="url(#arw)"/><path d="M440 176H466V122H480" marker-end="url(#arw)"/>
+  <path d="M514 120V80H556V176" stroke-dasharray="0"/><path d="M556 176H572" marker-end="url(#arw)"/>
+  <path d="M640 194H700" marker-end="url(#arw)"/><path d="M728 202V214H770V196H784" marker-end="url(#arw)"/>
+  <path d="M844 196H902" marker-end="url(#arw)"/>
+ </g>
+ <g stroke-width="2.2">
+  <path class="eq" d="M94 168h52v48H94zM94 168q26-14 52 0"/>
+  <path class="eq" d="M188 104h44v96h-44zM196 104l8-22h12l8 22M206 82V60h8v22"/>
+  <rect class="eq" x="284" y="58" width="26" height="160" rx="13"/>
+  <path class="eq" d="M410 160h30v34h-30z"/><path class="eq" d="M418 160l7-16 7 16" />
+  <rect class="eq" x="482" y="64" width="32" height="118" rx="16"/><path d="M486 104h24M486 142h24" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="3 3"/>
+  <rect class="eq" x="572" y="166" width="70" height="30" rx="15"/>
+  <rect class="eq" x="700" y="54" width="28" height="160" rx="14"/>
+  <path class="eq" d="M786 176h58v44h-58zM786 176q29-12 58 0"/><rect class="jet" x="788" y="192" width="54" height="26"/>
+ </g>
+ <circle cx="26" cy="196" r="14" class="eq" stroke-width="2.2"/><path d="M26 182a14 14 0 0 0 0 28z" fill="var(--ink)"/>
+ <circle cx="918" cy="196" r="14" class="eq" stroke-width="2.2"/><path d="M918 182a14 14 0 0 1 0 28z" fill="var(--ink)"/>
+ <g class="tg" text-anchor="middle">
+  <text x="26" y="232">Urals</text><text x="120" y="232">TK-101</text><text x="210" y="222">H-101</text><text x="297" y="234">T-101</text>
+  <text x="425" y="212">H-201</text><text x="498" y="200">R-201</text><text x="607" y="214">S-201</text>
+  <text x="714" y="232">T-301</text><text x="815" y="234">TK-302</text><text x="918" y="232">Jet A-1</text>
+ </g>
+ <g>
+  <path class="dm" d="M64 186l9 10-9 10-9-10z"/><text class="sn" x="64" y="200" text-anchor="middle">1</text>
+  <path class="dm" d="M454 154l10 10-10 10-10-10z" transform="translate(0 -12)"/><text class="sn" x="454" y="156" text-anchor="middle">61</text>
+  <path class="dm" d="M556 110l10 10-10 10-10-10z"/><text class="sn" x="556" y="124" text-anchor="middle">66</text>
+  <path class="dm" d="M672 184l10 10-10 10-10-10z"/><text class="sn" x="672" y="198" text-anchor="middle">85</text>
+  <path class="dm" d="M874 186l10 10-10 10-10-10z"/><text class="sn" x="874" y="200" text-anchor="middle">105</text>
+ </g>
+</svg>
+</template>
+
+ <!-- HOME -->
+ <section id="home" class="sheet"><div class="inner">
+  <div class="head"><div><h1>Jet A-1 Bilgi Yarışması</h1><p>Kendi tasarım raporlarımızdan sorular · en doğru ve en hızlı cevap kazanır</p></div><span class="stamp">GRUP 4 · REV. 3</span></div>
+  <div id="pfdHome"></div>
+  <label for="nm">Takma adın</label>
+  <input id="nm" type="text" maxlength="18" placeholder="Örn. Esra" autocomplete="off">
+  <div class="cols" style="margin-top:18px">
+   <div class="box">
+    <h2>Oyuna katıl</h2>
+    <div id="pinRow"><label for="pinIn" style="margin-top:0">Oyun PIN'i</label>
+    <input id="pinIn" type="text" inputmode="numeric" maxlength="4" placeholder="4 haneli PIN" autocomplete="off" class="pinin"></div>
+    <button id="joinBtn" class="btn" style="margin-top:12px;width:100%">Katıl</button>
+    <p id="homeMsg" class="mute" style="margin-bottom:0"></p>
+   </div>
+   <div class="box">
+    <h2>Oyun kur</h2>
+    <p id="hostInfo" style="margin-top:0">Oyunu sen kur: bir PIN ve QR kod çıkar, arkadaşların kendi telefonlarından katılır. Konuları ve süreyi sen seçersin.</p>
+    <label class="chk"><input id="hostPlays" type="checkbox" checked> Ben de oynuyorum</label>
+    <button id="hostBtn" class="btn" style="margin-top:12px;width:100%">Yeni oyun kur</button>
+    <button id="soloBtn" class="btn alt" style="margin-top:10px;width:100%">Tek başına pratik yap</button>
+   </div>
+  </div>
+ </div></section>
+
+ <!-- LOBBY -->
+ <section id="lobby" class="sheet hide"><div class="inner">
+  <div class="head"><div><h1 id="lobTitle">Oyun lobisi</h1><p id="waitMsg"></p></div><button id="exitLobby" class="btn alt exit">Oyundan çık</button></div>
+  <div id="pinBox" class="pinbox hide">
+   <div><div class="mute">Oyun PIN'i</div><div id="pinBig" class="pin"></div><div class="mute" style="margin-top:6px">Katılım adresi:</div><div class="row"><code id="joinUrl"></code><button id="copyUrl" class="chip">Kopyala</button></div></div>
+   <div id="qr" class="qr" aria-label="Katılım QR kodu"></div>
+  </div>
+  <div class="cols" style="margin-top:18px">
+   <div class="box">
+    <h2>Oyuncular <span id="pc"></span></h2>
+    <div id="plist" class="players"></div>
+   </div>
+   <div id="hostBox" class="box hide">
+    <h2>Sunucu ayarları</h2>
+    <label style="margin-top:0">Konular <span class="mute" style="font-weight:400">(birden fazla seçilebilir)</span></label>
+    <div id="cats" class="row"></div>
+    <div class="row" style="margin-top:6px"><button id="allC" class="chip">Hepsi</button><button id="noC" class="chip">Hiçbiri</button></div>
+    <label>Soru sayısı</label><div id="nq" class="row"></div>
+    <label>Soru başına süre</label><div id="secs" class="row"></div>
+    <p id="poolInfo" class="mute"></p>
+    <button id="startBtn" class="btn">Oyunu başlat</button>
+   </div>
+  </div>
+ </div></section>
+
+ <!-- PLAY -->
+ <section id="play" class="sheet hide"><div class="inner">
+  <div id="pfdPlay"></div>
+  <div class="top"><span class="tagbox"><span id="qnum"></span><span id="qcat"></span></span><span class="row"><span id="clock" class="clock"></span><button id="exitPlay" class="btn alt exit">Oyundan çık</button></span></div>
+  <div class="gauge" id="gauge"><i id="barI"></i></div>
+  <p id="qtext" class="qtext"></p>
+  <div id="opts" class="opts"></div>
+  <div id="status" class="note"></div>
+  <div id="revealBox" class="hide">
+   <div id="myRes" class="res" style="margin-top:16px"></div>
+   <div id="exp" class="note"></div>
+   <h2 style="margin-top:20px">Puan tablosu</h2>
+   <table><thead><tr><th>#</th><th>Oyuncu</th><th class="n">Doğru</th><th class="n">Puan</th></tr></thead><tbody id="board"></tbody></table>
+  </div>
+  <div class="row" style="margin-top:18px"><button id="nextBtn" class="btn hide">Sonraki soru</button><button id="skipBtn" class="btn alt hide">Süreyi bitir</button><button id="endNow" class="btn alt hide">Oyunu bitir, sonuçları göster</button></div>
+ </div></section>
+
+ <!-- END -->
+ <section id="end" class="sheet hide"><div class="inner">
+  <div class="head"><div><h1>Oyun bitti</h1><p>Tanklar puanla doldu: en dolu tank kazandı.</p></div><button id="exitEnd" class="btn alt exit">Oyundan çık</button></div>
+  <svg id="tanks" class="tanks" viewBox="0 0 600 260" role="img" aria-label="İlk üç oyuncu"></svg>
+  <table><thead><tr><th>#</th><th>Oyuncu</th><th class="n">Doğru</th><th class="n">Ort. süre</th><th class="n">Puan</th></tr></thead><tbody id="final"></tbody></table>
+  <div class="row" style="margin-top:18px"><button id="againBtn" class="btn hide">Aynı oyuncularla yeni oyun</button></div>
+  <p class="mute" style="font-size:14px">Puanlama: doğru cevap 500 puan + kalan süreye göre 500 puana kadar hız bonusu. Eşitlikte doğruların ortalama süresi kısa olan önde.</p>
+ </div></section>
+
+ <!-- CLOSED -->
+ <section id="closed" class="sheet hide"><div class="inner">
+  <h1 id="closedTitle">Oyun kapandı</h1>
+  <p id="closedMsg" class="mute"></p>
+  <button id="homeBtn" class="btn">Ana sayfaya dön</button>
+ </div></section>
+
+ <div class="tbk"><div><b>JET FUEL (KEROSENE) PRODUCTION · 0.5 Mt/y Jet A-1</b>CED 413 Chemical Process Design · Gebze Teknik Üniversitesi</div><div><b>GRUP 4</b>Bilgi yarışması</div><div><b id="conn">—</b>Bağlantı</div></div>
+</div>
+<button id="chatFab" class="chatfab hide" aria-label="Sohbeti aç">SOHBET <span id="chatBadge" class="bd hide"></span></button>
+<aside id="chatBox" class="chatbox hide" aria-label="Sohbet">
+ <div class="chathead"><span>Sohbet</span><button id="chatClose" class="chip">Kapat</button></div>
+ <div id="chatLog" class="chatlog"></div>
+ <div class="quick" id="quick"></div>
+ <form id="chatForm" class="chatform"><input id="chatIn" type="text" maxlength="200" placeholder="Mesaj yaz…" autocomplete="off"><button class="btn" type="submit">Gönder</button></form>
+</aside>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const CATS={genel:"Genel & Unit 100",h2:"Unit 200 · reaktör ve H₂ döngüsü",ayr:"Ayırıcılar",fir:"H-201 fırını ve hava soğutucular",esj:"Unit 300 eşanjörleri (Kern)",siy:"T-301 buhar sıyırıcı",tnk:"Tanklar ve yataklar",pmp:"Pompalar",pin:"Pinch ve enerji",mlz:"Malzeme ve korozyon"};
+// a[0] is always the correct answer; options are shuffled at play time
+const Q=[
+{c:"genel",q:"Tesisin yıllık Jet A-1 üretim kapasitesi kaçtır?",a:["0.5 Mt/y","0.6 Mt/y","0.4 Mt/y","0.75 Mt/y"],e:"Tasarım bazı: Urals ham petrolünden yılda 0.5 milyon ton Jet A-1."},
+{c:"genel",q:"Tasarım ham petrolü olarak hangi petrol seçildi?",a:["Urals","Brent","Oman","CPC Blend"],e:"Grup 5. haftada Urals'ı tasarım ham petrolü olarak seçti; ağır uç için Oman eğrisi ölçeklendi."},
+{c:"genel",q:"Tesiste alınan kerosen kesiminin kaynama aralığı nedir?",a:["150–235 °C","160–250 °C","140–230 °C","170–260 °C"],e:"Kerosen kesimi 150–235 °C; 15 °C'deki yoğunluğu 798 kg/m³."},
+{c:"genel",q:"H-101 hangi tip fırındır?",a:["Yatay borulu, hava ön ısıtıcılı kabin tipi","Dikey borulu, hava ön ısıtıcılı silindirik tip","Yatay borulu, ön ısıtıcısız kabin tipi","Dikey silindirik, konveksiyon bölümlü tip"],e:"H-101 kabin tipi, yatay borulu ve hava ön ısıtıcılı; verimi 0.88."},
+{c:"genel",q:"H-101'in absorbe ettiği ısı yükü yaklaşık kaçtır?",a:["52.4 MW","59.6 MW","47.2 MW","65.9 MW"],e:"H-101: 52.40 MW absorbe, 59.55 MW yakılan ısı (verim 0.88)."},
+{c:"genel",q:"S-101'in boyutları nedir?",a:["D 4.70 m × L 23.5 m","D 3.50 m × L 17.5 m","D 4.20 m × L 21.0 m","D 5.20 m × L 26.0 m"],e:"S-101 yatay elektrostatik desalter, 12 bar a ve 129 °C'de çalışıyor."},
+{c:"genel",q:"T-101'de kaç tepsi var?",a:["40 valf tepsi","36 valf tepsi","44 valf tepsi","40 elek tepsi"],e:"T-101: 40 valf tepsi, 0.61 m aralık, besleme flaş bölgesi tepsi 35."},
+{c:"genel",q:"Tesiste en fazla elektrik gücü çeken makine hangisidir?",a:["P-101A/B","P-102A/B","C-201","P-201A/B"],e:"P-101A/B ≈ 415 kW; P-102A/B ≈ 150 kW, C-201 ≈ 113 kW, P-201A/B ≈ 108 kW."},
+{c:"genel",q:"TK-101A/B/C'nin her birinin hacmi nedir?",a:["50,000 m³","40,000 m³","60,000 m³","35,000 m³"],e:"Üç adet yüzer tavanlı tank, her biri 50,000 m³ (D 60 m, H 17.7 m)."},
+{c:"genel",q:"T-104'ün reboileri ve ısı yükü nedir?",a:["E-113, 8.85 MW","E-113, 6.93 MW","E-114, 8.85 MW","E-112, 2.17 MW"],e:"E-113 kettle tip, HPS ile 8.85 MW; E-114 nafta soğutucusu, E-112 LPG kondenseri."},
+{c:"genel",q:"Grubun kararıyla tasarımdan çıkarılan üniteler hangileri?",a:["Ekşi su sıyırıcı, Claus ve amin rejenerasyonu","Ekşi su sıyırıcı, amin absorberi ve flare","Claus, tuz kurutucu ve amin rejenerasyonu","Amin rejenerasyonu, stabilizer ve Claus"],e:"H₂S'li gazlar ve ekşi su komşu rafineriye gidiyor; amin absorberi H₂ geri kazanımı için kaldı."},
+
+{c:"h2",q:"R-201 hangi tip reaktördür?",a:["Adyabatik, aşağı akışlı trickle bed, tek yatak","Adyabatik, aşağı akışlı trickle bed, iki yatak ara soğutmalı","Adyabatik, yukarı akışlı dolgulu yatak, tek yatak","İzotermal, çok borulu sabit yatak"],e:"R-201 tek yataklı, 26.4 m³ katalizör; sıcaklık artışı sadece 19 K olduğu için ara soğutma gerekmedi."},
+{c:"h2",q:"R-201 giriş ve çıkış sıcaklıkları nedir?",a:["310 °C → 329 °C","300 °C → 329 °C","310 °C → 345 °C","320 °C → 338 °C"],e:"Ekzotermik HDS nedeniyle 310'dan 329 °C'ye; tasarım sıcaklığı 370 °C."},
+{c:"h2",q:"R-201'in gövde malzemesi nedir?",a:["SA-387 Gr. 22 Cl. 2 + 3 mm 347 kaplama","SA-387 Gr. 11 Cl. 2 + 3 mm 347 kaplama","SA-387 Gr. 22 Cl. 2 + 3 mm 316L kaplama","SA-516 Gr. 70 + 3 mm 347 kaplama"],e:"2¼Cr-1Mo (Gr. 22) gövde HTHA'ya, 347 kaplama sülfidasyona karşı."},
+{c:"h2",q:"Kerosen hidrotreating için tipik katalizör hangisidir?",a:["CoMo/Al₂O₃","NiW/Al₂O₃","Pt/Al₂O₃","NiMo/SiO₂-Al₂O₃"],e:"HDS için CoMo/Al₂O₃ klasik seçim; NiMo/NiW daha çok HDN ve hidrokraking içindir."},
+{c:"h2",q:"C-201'in emme ve basma basınçları nedir?",a:["27.0 → 34.0 bar a","28.0 → 35.0 bar a","27.0 → 32.0 bar a","26.0 → 34.0 bar a"],e:"Döngüdeki basınç düşüşlerinin toplamı 7.0 bar, kompresör artışına eşit — döngü kapanıyor."},
+{c:"h2",q:"C-201 neden pistonlu (reciprocating) seçildi?",a:["Giriş debisi ~400 m³/h; santrifüjler ~1000 m³/h'den başlar","Basınç oranı 1.26 ile tek kademe santrifüj verimsiz kalır","Gazda amin damlası olduğundan santrifüj çarkı aşınır","Giriş debisi ~4000 m³/h; vidalı kompresör aralığının üstünde"],e:"Düşük debi + hafif gaz (10.17 kg/kmol): santrifüjde çok sayıda çark gerekirdi."},
+{c:"h2",q:"C-201 hesabında hafif hidrokarbonlar hangi bileşenle temsil edildi?",a:["Etan","Metan","Propan","Etan–propan karışımı"],e:"Ortalama mol kütlesi 30.3 kg/kmol, etanınkine (30.07) çok yakın."},
+{c:"h2",q:"Geri dönüşüm gazının ısı kapasitesi oranı γ kaç bulundu?",a:["1.289","1.405","1.326","1.247"],e:"%28.9 etan nedeniyle saf H₂'nin 1.41 değerinden düşük."},
+{c:"h2",q:"C-201'in hesaplanan çıkış sıcaklığı yaklaşık kaçtır?",a:["69 °C","73 °C","62 °C","81 °C"],e:"η_is = 0.70 ile 69.1 °C; PFD'deki 73 °C daha yüksek γ ile hesaplanmıştı."},
+{c:"h2",q:"C-201 motoru neden 132 kW seçildi?",a:["API 618: sürücü ≥ %110 mil gücü → 112 kW, sonraki standart boy","API 618: sürücü ≥ %125 mil gücü → 127 kW, sonraki standart boy","Elektrik gücü 112.7 kW, %15 pay → 130 kW, sonraki standart boy","API 610: sürücü ≥ %110 elektrik gücü → 124 kW, sonraki standart boy"],e:"1.1 × 101.4 = 112 kW → bir sonraki standart boy 132 kW."},
+{c:"h2",q:"Hidrojen döngüsünde en büyük basınç kaybı nerededir?",a:["R-201, 2.0 bar","H-201, 1.5 bar","E-202 ve yıkama suyu, 1.0 bar","T-201 ve S-203, 1.0 bar"],e:"Dağıtıcı, katalizör yatağı ve destek ızgarası dahil 2.0 bar."},
+{c:"h2",q:"Geri dönüşüm gazındaki H₂S hangi ekipmanda tutulur?",a:["T-201","S-203","S-201","T-301"],e:"T-201'de satın alınan %45 MDEA çözeltisi ile yıkanır; S-203 sadece sıvı damlalarını tutar."},
+{c:"h2",q:"P-202A/B hangi tiptedir?",a:["Pistonlu (plunger)","Çok kademeli santrifüj","Diyafram dozaj","Rotary dişli"],e:"1.8 m³/h'de 296 m: plunger bölgesi; santrifüj bu debide ~%41 verimde kalırdı."},
+
+{c:"ayr",q:"S-201 kaç fazı ayırır?",a:["Üç faz: gaz / yağ / su","İki faz: gaz / hidrokarbon sıvısı","İki faz: gaz / su (yağ S-202'de ayrılır)","Üç faz: H₂ / hafif gaz / sıvı"],e:"S-201 yatay, 0.6 m çaplı su botu ile üç fazlı ayırıcı."},
+{c:"ayr",q:"S-201 ve S-202'de kullanılan hold-up / surge süreleri nedir?",a:["5 dk / 5 dk","2 dk / 1 dk","5 dk / 3 dk","10 dk / 5 dk"],e:"Toplam 10 dk sıvı süresi, 5+5 olarak bölündü; 2/1 dk pompasız drum-drum için."},
+{c:"ayr",q:"Tel örgü demisterli ayırıcı için Souders-Brown K değeri?",a:["0.07 m/s","0.10 m/s","0.05 m/s","0.035 m/s"],e:"u_t = K·((ρL−ρV)/ρV)^0.5, K = 0.07 m/s."},
+{c:"ayr",q:"Stokes yasasıyla çökelme hesabında tasarım damla çapı?",a:["150 μm","100 μm","200 μm","250 μm"],e:"Su damlaları yağda, yağ damlaları botta 150 μm ile kontrol edildi."},
+{c:"ayr",q:"S-202 neden 7.0 değil 7.7 bar a'da çalıştırıldı?",a:["T-301 besleme vanasına ≥0.7 bar kalsın diye","S-201 seviye vanasına ≥20 bar kalsın diye","Flaş gazının S-301'e basınçla gidebilmesi için","E-301 gövde tarafında buharlaşmayı önlemek için"],e:"7.0 bar'da vana sadece 0.11 bar alırdı; 7.7 bar ile 0.81 bar kalıyor."},
+{c:"ayr",q:"S-201'den S-202'ye 'gas blow-by' durumuna karşı koruma nedir?",a:["S-202'de PSV + S-201'de LLLL trip","S-202'de PSV + S-201'de HHLL trip","S-201'de PSV + S-202'de LLLL trip","S-202'de rüptür diski + S-201'de HLL alarmı"],e:"Seviye vanası açık kalırsa HP gaz 8.5 bar tasarımlı S-202'ye gider; düşük-düşük seviye kesmesi gerekli."},
+{c:"ayr",q:"S-203 neden dikey seçildi?",a:["Normalde sıvı debisi sıfır, az alan kaplar","Gaz hızı yüksek, yatayda damla sürüklenir","Su botu gerektiği için","Amin köpürmesini önlemek için"],e:"Sadece arıza anında 0.5 t/h sıvı gelebilir; dikey drum daha az plot alanı ister."},
+{c:"ayr",q:"Ayırıcıların tasarım sıcaklığı neden 200 °C (çalışma 45 °C)?",a:["E-202 fanları durursa efluent ~180 °C ile gelir","E-201 baypas edilirse efluent ~200 °C ile gelir","Buharla temizlik (steam-out) sıcaklığı 200 °C'dir","PWHT sonrası malzeme 200 °C'ye göre sınıflanır"],e:"Hava soğutucu arızasında S-201'e 180 °C'ye kadar akış gelebilir."},
+{c:"ayr",q:"S-201 için seçilen nominal plaka kalınlığı?",a:["32 mm","29.5 mm","28 mm","36 mm"],e:"Hesap 26.5 mm + 3 mm korozyon payı = 29.5 → standart 32 mm."},
+{c:"ayr",q:"Giriş nozulu için momentum sınırı ρu² kaçtır?",a:["1,488 kg/(m·s²)","1,000 kg/(m·s²)","2,232 kg/(m·s²)","3,750 kg/(m·s²)"],e:"1,000 lb/(ft·s²) = 1,488 kg/(m·s²); S-201'in 12 in. nozulu 487 veriyor."},
+
+{c:"fir",q:"H-201 hangi tip fırındır?",a:["Dikey silindirik, konveksiyon bölümlü","Kabin tipi, yatay borulu, konveksiyonlu","Dikey silindirik, hava ön ısıtıcılı","Kabin tipi, hava ön ısıtıcılı"],e:"~6 MW küçük yük için en ucuz tip; az alan, taban brülörleri, ön ısıtıcı yok."},
+{c:"fir",q:"H-201 için seçilen verim ve gerekçesi?",a:["0.82 — baca 333 °C, girişe ~100 K yaklaşım","0.85 — baca 275 °C, girişe ~40 K yaklaşım","0.88 — H-101 ile aynı, hava ön ısıtıcılı","0.80 — baca 360 °C, girişe ~125 K yaklaşım"],e:"0.85 ile baca 275 °C olurdu, sadece 40 K yaklaşım → çok büyük konveksiyon."},
+{c:"fir",q:"H-201 yükünün ne kadarı radyant bölümde alınır?",a:["%65","%60","%70","%55"],e:"Literatür %50–70; H-101 ile tutarlı olarak %65 (3.06 MW)."},
+{c:"fir",q:"H-201 radyant ve konveksiyon borularının malzemesi?",a:["5Cr-½Mo (P5) / 1¼Cr-½Mo (P11)","1¼Cr-½Mo (P11) / karbon çeliği","9Cr-1Mo (P9) / 5Cr-½Mo (P5)","5Cr-½Mo (P5) / 5Cr-½Mo (P5)"],e:"9Cr-1Mo / 5Cr-½Mo H-101'in malzemesi; H-201'de radyant P5, konveksiyon P11."},
+{c:"fir",q:"H-201'in absorbe ettiği ısı yükü?",a:["4.71 MW","5.74 MW","3.75 MW","6.32 MW"],e:"3.75 MW duyulur + 0.96 MW gizli = 4.71; 5.74 yakılan, 6.32 tasarım yakılan yük."},
+{c:"fir",q:"H-201'de kaç radyant boru ve kaç geçiş var?",a:["32 boru, 2 geçiş","36 boru, 2 geçiş","32 boru, 4 geçiş","28 boru, 2 geçiş"],e:"6 in. Sch 40, 6.1 m; 102 m² / 3.23 m² = 31.6 → 32 boru, ortalama akı 29.7 kW/m²."},
+{c:"fir",q:"E-202'nin ısı yükü ve bay/fan sayısı?",a:["5.87 MW, 3 bay / 6 fan","5.87 MW, 2 bay / 4 fan","7.46 MW, 4 bay / 8 fan","4.42 MW, 3 bay / 6 fan"],e:"180 → 45 °C, 410 m² çıplak boru alanı; 7.46 MW E-109, 4.42 MW E-111."},
+{c:"fir",q:"E-202'den önce yıkama suyu enjeksiyonunun amacı?",a:["Amonyum tuzlarını çözüp tıkanmayı önlemek","H₂S'i suya alıp geri dönüşüm gazını tatlılaştırmak","Efluenti çiy noktasının altına hızla soğutmak","Suyun buharlaşmasıyla hava soğutucu yükünü azaltmak"],e:"NH₄Cl ~140 °C'de, NH₄HS daha düşükte çöker; API RP 932-B: suyun ≥%25'i sıvı kalmalı."},
+{c:"fir",q:"E-202'de neden 'plug-type' başlık kullanıldı?",a:["Yüksek basınçta her boru dışarıdan temizlenip incelenebilsin","Yüksek basınçta kapak tipi başlıktan daha hafif olduğu için","Amonyum tuzlarının başlıkta birikmesini önlemek için","Bayların arasında eşit akış dağılımı sağlamak için"],e:"32.5 bar a tasarım basıncında tıpalı başlık kullanılır."},
+{c:"fir",q:"E-202'de alüminyum kanatlar neden G-tipi (gömülü)?",a:["Girişte ~180 °C boru duvarında sarmal kanatlar gevşer","Islak H₂S ortamında galvanik korozyonu önler","Kanat adımı 63.5 mm'de daha yüksek alan sağlar","Yıkama suyu ile kanat erozyonunu engeller"],e:"Kanatlar boru üzerindeki oluğa gömülüyor."},
+
+{c:"esj",q:"E-301 neden seri bağlı 2 gövde (shell) ile tasarlandı?",a:["P = 0.652, tek gövdenin sınırı ~0.586","P = 0.586, tek gövdenin sınırı ~0.50","Ft tek gövdede 0.82 çıktı, sınır 0.85","Gövde tarafı ΔP tek gövdede 30 kPa'yı aştı"],e:"R ≈ 0.948'de tek gövde için Ft çözümü yok; N = 2 ile Ft = 0.858."},
+{c:"esj",q:"Ft düzeltme faktörü için alt sınır kaçtır?",a:["0.8","0.75","0.85","0.9"],e:"Ft < 0.8 eğrinin dik bölgesi: küçük sıcaklık değişimi işletmeyi bozar."},
+{c:"esj",q:"E-301'de dip ürünü neden boru tarafında?",a:["Daha yüksek basınçta (13.2 bar a)","Daha sıcak; gövde ısı kaybı azalır","Daha kirli; borular kolay temizlenir","Debisi büyük; boru hızı 1–2 m/s'ye ulaşır"],e:"İki akım da temiz; belirleyici basınç: sadece borular, ayna ve kanal 13.2 bar a'ya göre yapılır."},
+{c:"esj",q:"E-302'nin TEMA tipi nedir?",a:["BEU","AES","AEU","BEM"],e:"HPS borularda yoğuşuyor; U-borular 100 K fark için serbestçe genleşir."},
+{c:"esj",q:"E-302'de kullanılan buhar koşulları?",a:["HPS, 40 bar a, 250.4 °C","HPS, 30 bar a, 233.9 °C","MPS, 11 bar a, 184.1 °C","HPS, 42 bar a, 253.2 °C"],e:"Gizli ısı 1,714 kJ/kg → 5.4 t/h buhar."},
+{c:"esj",q:"E-304'te soğutma suyu neden boru tarafında?",a:["Kirletir; borunun içi daha kolay temizlenir","Basıncı daha yüksek; gövde ince yapılır","Viskozitesi düşük; boru tarafında h daha büyük","Debisi büyük; gövde tarafında ΔP aşılır"],e:"Soğutma suyu 30 → 40 °C, 215 m³/h; kirlenme direnci 0.0003 m²·K/W."},
+{c:"esj",q:"Unit 300 eşanjörlerinde kullanılan boru boyutu?",a:["19.05 mm OD, BWG 14, üçgen 23.81 mm","19.05 mm OD, BWG 16, kare 25.40 mm","25.40 mm OD, BWG 14, üçgen 31.75 mm","19.05 mm OD, BWG 12, üçgen 23.81 mm"],e:"Duvar 2.11 mm, iç çap 14.83 mm, adım 1.25 dₒ."},
+{c:"esj",q:"Kern yönteminde gövde tarafı film katsayısı korelasyonu?",a:["h₀ = 0.36 (k/dₑ) Re^0.55 Pr^1/3 (μ/μw)^0.14","h₀ = 0.36 (k/dₑ) Re^0.8 Pr^1/3 (μ/μw)^0.14","h₀ = 0.023 (k/dₑ) Re^0.55 Pr^1/3 (μ/μw)^0.14","h₀ = 0.36 (k/dₑ) Re^0.55 Pr^0.4 (μ/μw)^0.14"],e:"%25 kesimli segmental şaşırtmalar için Kern korelasyonu."},
+{c:"esj",q:"E-301 boru tarafında (Re = 45,094) hangi korelasyon kullanıldı?",a:["Gnielinski","Sieder–Tate","Dittus–Boelter","Colburn j-faktörü"],e:"Laminerde Sieder–Tate, türbülansta Gnielinski; Dittus–Boelter E-304 soğutma suyunda."},
+{c:"esj",q:"E-301'in son iterasyondaki toplam U değeri?",a:["529 W/(m²·K)","546 W/(m²·K)","488 W/(m²·K)","759 W/(m²·K)"],e:"250 → 442 → 488 → 520 → 527 → 529; 546 E-304, 759 E-302."},
+{c:"esj",q:"Unit 300 eşanjörleri neden karbon çeliği?",a:["En yüksek metal sıcaklığı 250.4 °C < 260 °C sülfidasyon başlangıcı","En yüksek metal sıcaklığı 210 °C < 230 °C HTHA sınırı","Hidrotreatlı kerosen ıslak H₂S içermiyor, NACE gerekmiyor","Kükürt 76 mg/kg; 100 mg/kg altında alaşım gerekmez"],e:"Belirleyici, sülfidasyonun ~260 °C'de başlaması (API RP 939-C)."},
+{c:"esj",q:"Unit 300 eşanjörlerinin fazla alan payı yaklaşık kaçtır?",a:["%10–11","%15–20","%5–6","%20–25"],e:"E-301 %11, E-302 %10, E-304 %11; tüp sayısında 1.1 katsayısı kullanıldı."},
+
+{c:"siy",q:"T-301'de anahtar bileşen hangisidir?",a:["n-Bütan","Propan","H₂S","Hafif nafta (n-heptan)"],e:"Hafif uçlar içinde en az uçucu olan; o giderilirse diğerleri daha fazla gider."},
+{c:"siy",q:"T-301'de n-bütan için sıyırma faktörü S kaç bulundu?",a:["2.13","1.40","2.54","1.86"],e:"S = K·V/L = 14.1 × 55.5 / 367.6; ekonomik değer ~1.4, yani buhar cömert."},
+{c:"siy",q:"Teorik kademe sayısı hangi denklemle bulundu?",a:["Kremser","Fenske","Underwood","Fenske–Underwood–Gilliland"],e:"φ = (S−1)/(S^(N+1)−1); 6 kademe %99.4 n-bütan giderir."},
+{c:"siy",q:"T-301'de toplam kaç gerçek tepsi var?",a:["22 (18 sıyırma + 4 besleme üstü)","18 (14 sıyırma + 4 besleme üstü)","24 (20 sıyırma + 4 besleme üstü)","22 (17 sıyırma + 5 besleme üstü)"],e:"6 / 0.35 = 17.1 → 18, +4 yıkama tepsisi; besleme tepsi 5."},
+{c:"siy",q:"T-301 için kullanılan genel tepsi verimi?",a:["0.35","0.50","0.30","0.45"],e:"Petrol fraksiyonlarının buhar sıyırıcıları için tipik değer."},
+{c:"siy",q:"T-301 neden 'swaged' (iki çaplı) kolon?",a:["Üst 0.8 m buhar, alt 1.6 m downcomer sıvısıyla sınırlı","Üst 0.8 m downcomer sıvısıyla, alt 1.6 m buharla sınırlı","Üst 1.6 m buhar, alt 0.8 m downcomer sıvısıyla sınırlı","Üst 0.8 m reflü, alt 1.6 m buhar taşma sınırıyla"],e:"Altta F_LV = 4.10: sıvı yükü belirleyici (u_d ≤ 0.12 m/s)."},
+{c:"siy",q:"Reboiler yerine neden sıyırma buharı seçildi?",a:["Besleme zaten 210 °C; buhar HC kısmi basıncını düşürür","Reboiler için HPS yetersiz; MPS tesiste fazla","Buhar H₂S'i hidrolize ederek uzaklaştırır","Reboiler kolon dibinde suyun ayrılmasını engeller"],e:"Kerosen 206 °C'de parçalanmadan ve renk oluşturmadan sıyrılır."},
+{c:"siy",q:"T-301'de n-bütanın buhar basıncı hangi yöntemle hesaplandı?",a:["Lee–Kesler","Antoine","Riedel","Ambrose–Walton"],e:"206 °C kritik sıcaklığın üstünde; sözde buhar basıncı 87.4 bar."},
+{c:"siy",q:"T-301'in tepsi aralığı ve yüksekliği?",a:["0.61 m, 18.8 m","0.61 m, 16.4 m","0.50 m, 18.8 m","0.61 m, 21.2 m"],e:"21 × 0.61 + 1.5 + 0.9 + 0.6 + 3.0 = 18.8 m; H/D = 11.8."},
+{c:"siy",q:"T-301 tepsileri hangi malzemeden?",a:["%12 Cr paslanmaz (410S)","SS 316L","Karbon çeliği, 3 mm korozyon payı","SS 304"],e:"Üstteki ıslak H₂S ortamında ince CS parçalar hızla korozyona uğrar."},
+{c:"siy",q:"T-301'de nafta yoğunluğu (120 °C) hangi denklemle bulundu?",a:["Rackett (n-heptan ile)","API MPMS 11.1 (kerosen ile)","Rackett (n-dodekan ile)","Brock–Bird (n-heptan ile)"],e:"595 kg/m³; yüzey gerilimi Brock–Bird ile, kerosen yoğunluğu API MPMS 11.1 ile."},
+
+{c:"tnk",q:"TK-301A/B neden iki adet?",a:["Biri test edilirken diğeri dolar","Biri F-302 rejenerasyonunda tampon olarak kullanılır","Biri katkısız, diğeri katkılı ürün içindir","İkisi paralel dolar; tek tank hacmi API 650 sınırını aşar"],e:"Her biri 1 günlük üretim (24 h), onaysız partiyle karışma olmaz."},
+{c:"tnk",q:"TK-302A/B/C'nin tavan tipi?",a:["İç yüzer tavan","Dış yüzer tavan","Sabit konik tavan, N₂ örtülü","Sabit kubbe tavan"],e:"Sabit tavan altında yüzer tavan: buharlaşma kaybı azalır, yağmur ve toz girmez."},
+{c:"tnk",q:"TK-201'de neden azot örtüsü var?",a:["Oksijen amini bozundurur","Amin buharının alev almasını önler","Pompa emişinde NPSH'yi artırır","Aminin CO₂ tutmasını önler"],e:"1.05 bar N₂ blanket; oksidatif bozunma amini bozar."},
+{c:"tnk",q:"F-301'de yüzeysel hız ve minimum temas süresi?",a:["10 m/h, 5 dk","15 m/h, 5 dk","10 m/h, 10 dk","17.7 m/h, 10 dk"],e:"Kaya tuzu için 9–12 m/h; 17.7 m/h ve 10 dk F-302'nin değerleri."},
+{c:"tnk",q:"F-302 ne giderir?",a:["Yüzey aktif bileşikleri","Çözünmüş ve dağılmış suyu","Kalan H₂S ve merkaptanları","Tuz ve korozyon ürünü partikülleri"],e:"Su F-301'de alınır; kil yüzey aktif maddeleri adsorplar (10 dk temas)."},
+{c:"tnk",q:"Tank hacminde kullanılan doluluk oranı φ?",a:["0.85","0.90","0.80","0.95"],e:"Sıvı tavana kadar doldurulmaz."},
+{c:"tnk",q:"TK-302A/B/C toplam kaç günlük Jet A-1 depolar?",a:["≈ 7.3 gün","≈ 8.6 gün","≈ 6.2 gün","≈ 7.0 gün"],e:"3 × 0.85 × 5,500 m³ = 14,025 m³ → 175 h."},
+{c:"tnk",q:"S-301'in boyutları nedir?",a:["D 0.70 m × L 2.09 m","D 0.80 m × L 2.40 m","D 0.60 m × L 2.40 m","D 0.70 m × L 3.50 m"],e:"V = 0.80 m³, L/D = 3; 5 dk hold-up, yarı dolu kap."},
+{c:"tnk",q:"TK-301A/B'nin her birinin nominal hacmi?",a:["2,500 m³","2,260 m³","5,500 m³","3,000 m³"],e:"80 m³/h × 24 h / 0.85 = 2,260 → 2,500 m³ nominal."},
+
+{c:"pmp",q:"P-302A/B hangi tiptedir?",a:["Tek kademeli santrifüj (OH2)","Çok kademeli santrifüj (BB3)","Tek kademeli santrifüj (BB1)","Dikey inline santrifüj (OH3)"],e:"96 m³/h, 109.6 m: 3500 rpm tek kademe bölgesi, overhung OH2."},
+{c:"pmp",q:"P-301A/B neden çok kademeli?",a:["Düşük debi (3.8 m³/h), yüksek basma (76 m)","Yüksek debi (38 m³/h), düşük NPSHa (3.9 m)","Sıvı kabarcık noktasında; kademeler kavitasyonu önler","Reflü ve net nafta iki farklı basınca gönderilir"],e:"Seçim diyagramında çok kademeli bölgeye düşüyor."},
+{c:"pmp",q:"P-303 neden tek (yedeksiz)?",a:["Arızada ürün TK-301'de test edilip düzeltilebilir","Diyafram pompalar API 675'e göre yedek gerektirmez","Katkı bir sonraki tankta çift dozla telafi edilir","Debi 0.002 m³/h olduğundan yedek pompa ekonomik değil"],e:"Tesis durmuyor; az katkılı parti tankta düzeltilir."},
+{c:"pmp",q:"P-302A/B'nin pompalama sıcaklığındaki hacimsel debisi?",a:["96.0 m³/h","78.3 m³/h","80.2 m³/h","89.5 m³/h"],e:"206 °C'de ρ = 650.9 kg/m³; 15 °C ile hesaplansa 78.3 m³/h (%23 küçük)."},
+{c:"pmp",q:"Sürtünme faktörü için kullanılan denklem?",a:["Swamee–Jain","Colebrook–White","Blasius","Churchill"],e:"Ticari çelik pürüzlülüğü 0.046 mm; f = 0.0163."},
+{c:"pmp",q:"P-302A/B'de NPSHa neden sadece yükseklik eksi sürtünme?",a:["Dip ürünü kabarcık noktasında: Ps = Pv","Kolon basıncı atmosfere eşit: Ps = Patm","Emme hattı kısa: hf ihmal edilir","Pompa kolon seviyesinin üstünde: z negatif"],e:"NPSHa = 6.0 − 0.33 = 5.67 m."},
+{c:"pmp",q:"P-202A/B'de neden pulsasyon sönümleyici ve emniyet valfi var?",a:["Akış atımlı; kapalı vanaya karşı basınç sınırsız yükselir","Akış atımlı; minimum akış hattı olmadan aşırı ısınır","Amin köpürür; sönümleyici gazı ayırır","Emişte NPSHa düşük; sönümleyici kavitasyonu önler"],e:"Pozitif deplasmanlı pompa kapalı vanada hattı patlatana kadar basar."},
+{c:"pmp",q:"Unit 200 ve 300'deki beş pompanın toplam elektrik gücü?",a:["≈ 42.8 kW","≈ 36.2 kW","≈ 155.5 kW","≈ 28.6 kW"],e:"36.2 kW mil gücü; 28.6 kW'ı P-302A/B. C-201 dahil edilseydi ~155 kW."},
+{c:"pmp",q:"P-302A/B'nin basma yüksekliği?",a:["109.6 m","76.2 m","96.0 m","123.4 m"],e:"H = (13.2 − 6.2)×10⁵ / (650.9 × 9.81)."},
+
+{c:"pin",q:"Pinch analizinde kullanılan ΔTmin?",a:["20 °C","10 °C","30 °C","15 °C"],e:"Rafineriler için 10–40 °C; 10 ve 30 °C de kontrol edildi."},
+{c:"pin",q:"Tüm tesis için pinch sıcaklıkları (sıcak / soğuk)?",a:["231 / 211 °C","221 / 211 °C","241 / 221 °C","231 / 206 °C"],e:"Soğuk pinch 211 °C = stabilizer reboiler kaynama sıcaklığı; 221/211 ΔTmin = 10 °C."},
+{c:"pin",q:"Tüm tesis için minimum sıcak utility hedefi (ΔTmin = 20 °C)?",a:["39.6 MW","37.6 MW","34.5 MW","44.7 MW"],e:"Unit 300 eklenince değişmedi; soğuk utility 37.6 MW'a çıktı."},
+{c:"pin",q:"E-302 hangi pinch kuralını ihlal ediyor?",a:["Pinch altında sıcak utility kullanmak","Pinch üstünde soğuk utility kullanmak","Pinch'ten aşağı ısı transfer etmek","Pinch'te CP kuralını bozmak"],e:"Kerosen 150→210 °C, soğuk pinch 211 °C'nin altında HPS ile ısıtılıyor."},
+{c:"pin",q:"E-302 için önerilen iyileştirme nedir?",a:["Pumparound ile keroseni 193 °C'ye ısıtmak","Dizel ile keroseni 210 °C'ye ısıtmak","Dip ürünü ile E-301'i 3 gövdeye çıkarmak","Reaktör efluenti ile keroseni 193 °C'ye ısıtmak"],e:"E-109'a giden 213 °C pumparound: 1.83 MW HPS tasarrufu; boru maliyeti tartılmalı."},
+{c:"pin",q:"Mevcut ağ, sıcak utility hedefinin ne kadar üstünde?",a:["28.9 MW","26.4 MW","29.6 MW","31.5 MW"],e:"68.52 MW mevcut vs 39.6 MW hedef; 26.4 sadece Unit 100+200 için."},
+{c:"pin",q:"Fırınların toplam normal yakıt tüketimi?",a:["5.11 t/h","4.66 t/h","5.60 t/h","4.95 t/h"],e:"H-101 4.66 + H-201 0.450 t/h."},
+
+{c:"mlz",q:"Karbon çeliğinde sülfidasyon yaklaşık hangi sıcaklıkta başlar?",a:["≈ 260 °C","≈ 230 °C","≈ 290 °C","≈ 320 °C"],e:"API RP 939-C; malzeme seçimlerinde sınır olarak kullanıldı."},
+{c:"mlz",q:"Yüksek sıcaklık hidrojen hasarı (HTHA) hangi kaynakla kontrol edildi?",a:["API RP 941 Nelson eğrileri","API RP 939-C McConomy eğrileri","NACE MR0103 sertlik sınırları","API RP 945 amin çatlama tabloları"],e:"Ayırıcılar 200 °C'de, ~288 °C sınırının çok altında."},
+{c:"mlz",q:"Islak H₂S servisinde HIC testi hangi standarda göre?",a:["NACE TM0284","NACE MR0103","NACE TM0177","API RP 945"],e:"S-201 ve S-202 plakaları HIC-test edilmiş SA-516 Gr. 70."},
+{c:"mlz",q:"Sülfür gerilim çatlağına karşı sertlik sınırları hangi standarttan?",a:["NACE MR0103","NACE TM0284","API RP 941","ASME VIII Div. 1"],e:"Kaynak sertliği ve kompresör trim malzemeleri için."},
+{c:"mlz",q:"S-203 neden PWHT (kaynak sonrası ısıl işlem) görüyor?",a:["Amin damlaları kaynaklarda SCC yapar","Islak H₂S'te HIC riskini azaltmak için","HTHA sınırını ~28 K yükseltmek için","Tam radyografi için E = 1.0 almak şartı"],e:"API RP 945: amin ünitelerinde çevresel çatlama."},
+{c:"mlz",q:"Islak H₂S servisinde kullanılan korozyon payı?",a:["3 mm","2 mm","4.5 mm","6 mm"],e:"S-201: 26.5 + 3 = 29.5 mm → 32 mm plaka."},
+{c:"mlz",q:"SA-516 Gr. 70 için kullanılan izin verilen gerilme S?",a:["138 MPa","173 MPa","118 MPa","160 MPa"],e:"S = min(485/3.5, 2·260/3) = min(138, 173)."},
+{c:"mlz",q:"Kaynak verimi E: tam ve nokta radyografi için?",a:["1.0 / 0.85","1.0 / 0.70","0.85 / 0.70","0.95 / 0.85"],e:"S-201 ve S-203 tam (1.0), S-202 ve T-301 nokta (0.85)."}
+];
+
+const NAMES={"TK-101":"ham petrol depolama tankı","S-101":"elektrostatik tuz giderici","H-101":"ham petrol fırını","T-101":"atmosferik distilasyon kolonu","T-102":"kerosen yan sıyırıcısı","T-103":"dizel yan sıyırıcısı","T-104":"nafta stabilizeri","P-102":"T-101 reflü ve nafta pompası","E-112":"LPG kondenseri","E-114":"nafta soğutucusu","E-111":"dip ürünü hava soğutucusu","E-113":"stabilizer reboileri","E-109":"pumparound hava soğutucusu","P-101":"ham petrol şarj pompası","P-201":"hidrotreater besleme pompası","R-201":"hidrotreating reaktörü","C-201":"geri dönüşüm gazı kompresörü","T-201":"amin absorberi","P-202":"fakir amin pompası","S-201":"soğuk yüksek basınç ayırıcısı","S-202":"düşük basınç ayırıcısı","S-203":"kompresör knock-out drumu","H-201":"reaktör şarj fırını","E-201":"besleme/efluent eşanjörü","E-202":"reaktör efluent hava soğutucusu","E-301":"besleme/dip eşanjörü","E-302":"stripper besleme buhar ısıtıcısı","E-303":"stripper tepe hava soğutucusu","E-304":"ürün soğutucusu","T-301":"kerosen buhar sıyırıcısı","S-301":"stripper tepe ayırıcısı","TK-201":"fakir MDEA tankı","TK-301":"rundown tankı","TK-302":"Jet A-1 depolama tankı","F-301":"tuz kurutucu","F-302":"kil yatağı","P-301":"tepe sıvısı ve reflü pompası","P-302":"stripper dip pompası","P-303":"katkı dozaj pompası","P-304":"ürün transfer pompası"};
+const tg=t=>{const seen=new Set();return t.replace(/\b(TK|[A-Z])-(\d{3})((?:A\/B\/C|A\/B))?('[a-zçğıöşü]+)?/g,(m,p,n,ab,suf,off)=>{const tag=p+"-"+n,nm=NAMES[tag];if(!nm||seen.has(tag))return m;seen.add(tag);
+ const near=(t.slice(Math.max(0,off-30),off)+" "+t.slice(off+m.length,off+m.length+12)).toLocaleLowerCase("tr");
+ const ws=nm.toLocaleLowerCase("tr").split(/[\s\/()-]+/).filter(w=>w.length>=5&&!["stripper","hava","basınç","besleme"].includes(w));
+ if(ws.some(w=>near.includes(w.slice(0,5))))return m;return m+" ("+nm+")"})};
+Q.forEach(q=>{q.q=tg(q.q);q.a=q.a.map(tg);q.e=tg(q.e)});
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const KEYS=["A","B","C","D"];
+const UNIT={genel:"u100",h2:"u200",ayr:"u200",fir:"u200",esj:"u300",siy:"u300",tnk:"u300",pmp:"u300",pin:"all",mlz:"all"};
+const IN_ART=!!(window.claude&&typeof window.claude.use==="function");
+let mode=IN_ART?"room":"p2p",role=null,room=null,canHost=!IN_ART,peer=null,hostConn=null,conns={};
+let myPeer="me",myName="",joined=false,pin="",S={phase:"lobby"},deadline=0,myAns=null,myQid=null,H=null,bcast=null;
+const sel=new Set(Object.keys(CATS));let nQ=10,sec=20;
+try{myName=localStorage.getItem("g4quiz.name")||""}catch(e){}
+$("nm").value=myName;
+const hp=(location.hash.match(/^#(\d{4})$/)||[])[1];if(hp)$("pinIn").value=hp;
+const setConn=t=>{$("conn").textContent=t};
+const homeMsg=t=>{$("homeMsg").textContent=t};
+function getName(){const v=$("nm").value.trim().slice(0,18);if(v){myName=v;try{localStorage.setItem("g4quiz.name",v)}catch(e){}}return v}
+
+/* ---------- settings ---------- */
+function drawSettings(){
+ $("cats").innerHTML=Object.entries(CATS).map(([k,v])=>`<button class="chip" data-c="${k}" aria-pressed="${sel.has(k)}">${esc(v)} <small>${Q.filter(q=>q.c===k).length}</small></button>`).join("");
+ $("nq").innerHTML=[5,10,15,20,30].map(n=>`<button class="chip" data-n="${n}" aria-pressed="${n===nQ}">${n}</button>`).join("");
+ $("secs").innerHTML=[10,15,20,30,45,60].map(n=>`<button class="chip" data-s="${n}" aria-pressed="${n===sec}">${n} sn</button>`).join("");
+ const pool=Q.filter(q=>sel.has(q.c)).length;
+ $("poolInfo").textContent=pool?`Seçili konularda ${pool} soru var; ${Math.min(nQ,pool)} tanesi rastgele sorulacak.`:"En az bir konu seç.";
+ $("startBtn").disabled=!pool;
+}
+$("cats").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;const k=b.dataset.c;sel.has(k)?sel.delete(k):sel.add(k);drawSettings()});
+$("nq").addEventListener("click",e=>{const b=e.target.closest("[data-n]");if(b){nQ=+b.dataset.n;drawSettings()}});
+$("secs").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(b){sec=+b.dataset.s;drawSettings()}});
+$("allC").onclick=()=>{Object.keys(CATS).forEach(k=>sel.add(k));drawSettings()};
+$("noC").onclick=()=>{sel.clear();drawSettings()};
+
+/* ---------- roster ---------- */
+function roster(){
+ if(mode==="solo")return joined?[{peer:"me",name:myName}]:[];
+ if(mode==="room"){if(!room)return[];return room.peers().filter(p=>p.presence&&typeof p.presence.name==="string"&&p.presence.name.trim()).map(p=>({peer:p.peer,name:String(p.presence.name).slice(0,18)}))}
+ if(role==="host")return(joined?[{peer:"host",name:myName}]:[]).concat(Object.entries(conns).filter(([,c])=>c.name).map(([id,c])=>({peer:id,name:c.name})));
+ return S.roster||[];
+}
+
+/* ---------- host engine ---------- */
+function pub(){
+ if(role!=="host")return;
+ if(H&&S.phase==="q")S.endsIn=Math.max(0,H.dur-(Date.now()-H.qStart));
+ S.roster=roster().slice(0,40);S.pin=pin;
+ if(mode==="room"&&room)room.emit("state",S).catch(()=>{});
+ if(mode==="p2p")for(const c of Object.values(conns)){try{if(c.conn.open)c.conn.send({t:"state",S})}catch(e){}}
+ apply(S);
+}
+function ensurePlayers(){if(!H)return;for(const p of roster()){if(!H.players[p.peer])H.players[p.peer]={name:p.name,score:0,right:0,time:0};else H.players[p.peer].name=p.name}}
+function startGame(){
+ const pool=Q.filter(q=>sel.has(q.c));if(!pool.length)return;
+ H={gid:Math.random().toString(36).slice(2,8),deck:shuffle(pool.slice()).slice(0,Math.min(nQ,pool.length)),idx:-1,players:{},answers:{},dur:sec*1000,qStart:0,timer:null};
+ ensurePlayers();nextQ();
+}
+function nextQ(){
+ H.idx++;clearTimeout(H.timer);
+ if(H.idx>=H.deck.length){finish();return}
+ const q=H.deck[H.idx],order=shuffle([0,1,2,3]);
+ H.cur={q,opts:order.map(i=>q.a[i]),correct:order.indexOf(0)};H.answers={};H.qStart=Date.now();
+ S={phase:"q",gid:H.gid,idx:H.idx,total:H.deck.length,qid:H.gid+"-"+H.idx,cat:CATS[q.c],ck:q.c,text:q.q,opts:H.cur.opts,dur:H.dur,endsIn:H.dur,answered:0,np:roster().length};
+ pub();H.timer=setTimeout(reveal,H.dur+400);
+}
+function finish(){clearTimeout(H.timer);S={phase:"end",gid:H.gid,board:board()};pub()}
+function record(peer,ans,t){
+ if(!H||S.phase!=="q"||peer in H.answers)return;
+ if(!H.players[peer])ensurePlayers();if(!H.players[peer])return;
+ if(t>H.dur+1500)return;
+ H.answers[peer]={ans,t:Math.min(Math.max(0,t),H.dur)};
+ S.answered=Object.keys(H.answers).length;S.np=roster().length;
+ if(S.answered>=S.np&&S.np>0){clearTimeout(H.timer);H.timer=setTimeout(reveal,700)}
+ pub();
+}
+function scan(peers){
+ if(!H)return;ensurePlayers();
+ for(const p of peers){const pr=p.presence||{};if(S.phase==="q"&&pr.qid===S.qid&&Number.isInteger(pr.ans)&&pr.ans>=0&&pr.ans<4)record(p.peer,pr.ans,(p.updatedAt||Date.now())-H.qStart)}
+}
+function reveal(){
+ if(!H||S.phase!=="q")return;clearTimeout(H.timer);
+ const c=H.cur.correct,res={},counts=[0,0,0,0];
+ for(const [peer,a] of Object.entries(H.answers)){const P=H.players[peer];if(!P)continue;counts[a.ans]++;const ok=a.ans===c;const pts=ok?Math.round(500+500*(1-a.t/H.dur)):0;P.score+=pts;if(ok){P.right++;P.time+=a.t}res[peer]=[a.ans,pts,Math.round(a.t/100)/10]}
+ S={phase:"reveal",gid:H.gid,idx:H.idx,total:H.deck.length,qid:S.qid,cat:S.cat,ck:S.ck,text:S.text,opts:S.opts,correct:c,exp:H.cur.q.e,res,counts,board:board(),last:H.idx===H.deck.length-1};
+ pub();
+}
+function board(){return Object.entries(H.players).map(([peer,P])=>({peer,name:P.name,score:P.score,right:P.right,avg:P.right?Math.round(P.time/P.right/100)/10:null})).sort((a,b)=>b.score-a.score||(a.avg??99)-(b.avg??99)).slice(0,30)}
+
+/* ---------- chat ---------- */
+let chat=[],chatOpen=false,unread=0,lastChat={};
+function addChat(m){if(!m||typeof m.txt!=="string")return;chat.push({p:String(m.p||""),n:String(m.n||"").slice(0,18),txt:m.txt.slice(0,200),sys:!!m.sys});if(chat.length>80)chat.shift();if(!chatOpen&&!m.sys&&m.p!==myPeer)unread++;drawChat()}
+function drawChat(){const L=$("chatLog");L.innerHTML=chat.map(m=>m.sys?`<div class="cm sys">${esc(m.txt)}</div>`:`<div class="cm ${m.p===myPeer?"me":""}"><b>${esc(m.n)}${m.p===myPeer?" (sen)":""}</b>${esc(m.txt)}</div>`).join("")||`<div class="cm sys">Henüz mesaj yok. İlk mesajı sen yaz!</div>`;L.scrollTop=L.scrollHeight;$("chatBadge").textContent=unread>9?"9+":unread;$("chatBadge").classList.toggle("hide",!unread)}
+function chatOut(m){
+ if(mode==="room"&&room)room.emit("chat",m).catch(()=>{});
+ if(mode==="p2p")for(const c of Object.values(conns)){try{if(c.conn.open)c.conn.send({t:"chat",m})}catch(e){}}
+}
+function hostChat(p,n,txt,sys){txt=String(txt||"").trim().slice(0,200);if(!txt)return;const m={p,n,txt,sys:!!sys};addChat(m);chatOut(m)}
+function sendChat(txt){
+ txt=String(txt||"").trim().slice(0,200);if(!txt)return;
+ if(role==="host")hostChat(myPeer,myName||"Sunucu",txt);
+ else if(mode==="p2p"&&hostConn){try{hostConn.send({t:"chat",txt})}catch(e){}}
+ else if(mode==="room"&&room){const m={p:myPeer,n:myName,txt};room.emit("chat",m).catch(()=>{});addChat(m)}
+}
+function chatVis(v){const on=(v==="lobby"||v==="play"||v==="end")&&mode!=="solo";$("chatFab").classList.toggle("hide",!on||chatOpen);$("chatBox").classList.toggle("hide",!on||!chatOpen)}
+function openChat(o){chatOpen=o;if(o)unread=0;drawChat();chatVis(view());if(o)setTimeout(()=>$("chatIn").focus(),50)}
+$("chatFab").onclick=()=>openChat(true);$("chatClose").onclick=()=>openChat(false);
+$("chatForm").onsubmit=e=>{e.preventDefault();sendChat($("chatIn").value);$("chatIn").value=""};
+$("quick").innerHTML=["👍","😂","🔥","😮","👏","GG"].map(q=>`<button type="button" data-q="${q}">${q}</button>`).join("");
+$("quick").onclick=e=>{const b=e.target.closest("[data-q]");if(b)sendChat(b.dataset.q)};
+/* ---------- p2p (website) ---------- */
+const PFX="g4jet-ced413-";
+function hostP2P(){
+ if(!window.Peer){homeMsg("Bağlantı kütüphanesi yüklenemedi; internet bağlantını kontrol et.");return}
+ pin=String(1000+Math.floor(Math.random()*9000));setConn("Oyun açılıyor…");
+ peer=new Peer(PFX+pin,{debug:0});
+ peer.on("open",()=>{role="host";myPeer="host";S={phase:"lobby"};setConn("Açık · sunucu");drawPin();pub();startBcast()});
+ peer.on("error",e=>{if(e.type==="unavailable-id"){peer.destroy();hostP2P()}else if(role!=="host"){homeMsg("Oyun açılamadı ("+e.type+"). Tekrar dene.");setConn("—")}});
+ peer.on("disconnected",()=>{try{peer.reconnect()}catch(e){}});
+ peer.on("connection",c=>{
+  c.on("data",d=>onHostData(c,d));
+  c.on("close",()=>dropConn(c.peer,false));
+ });
+}
+function onHostData(c,d){
+ if(!d||typeof d!=="object")return;
+ if(d.t==="join"){
+  const name=String(d.name||"").trim().slice(0,18);if(!name)return;
+  if(H){const old=Object.keys(H.players).find(k=>k!==c.peer&&!conns[k]&&k!=="host"&&H.players[k].name===name);if(old){H.players[c.peer]=H.players[old];delete H.players[old]}}
+  const isNew=!conns[c.peer];conns[c.peer]={conn:c,name};ensurePlayers();pub();
+  try{c.send({t:"chatlog",L:chat.slice(-40)})}catch(e){}
+  if(isNew)hostChat("","",name+" katıldı",true);
+ }else if(d.t==="ans"){
+  if(conns[c.peer]&&H&&d.qid===S.qid&&Number.isInteger(d.ans)&&d.ans>=0&&d.ans<4)record(c.peer,d.ans,Date.now()-H.qStart);
+ }else if(d.t==="chat"){
+  const now=Date.now();if(!conns[c.peer]||now-(lastChat[c.peer]||0)<250)return;lastChat[c.peer]=now;
+  hostChat(c.peer,conns[c.peer].name,d.txt);
+ }else if(d.t==="leave")dropConn(c.peer,true);
+}
+function dropConn(id,leaving){const c=conns[id];if(!c)return;delete conns[id];if(c.name)hostChat("","",c.name+" ayrıldı",true);if(leaving&&H)delete H.players[id];try{c.conn.close()}catch(e){};if(S.phase==="q")S.np=roster().length;pub()}
+function joinP2P(code){
+ if(!window.Peer){homeMsg("Bağlantı kütüphanesi yüklenemedi; internet bağlantını kontrol et.");return}
+ homeMsg("Bağlanıyor…");$("joinBtn").disabled=true;
+ peer=new Peer(undefined,{debug:0});
+ const fail=t=>{homeMsg(t);$("joinBtn").disabled=false;setConn("—");try{peer.destroy()}catch(e){}peer=null};
+ const tm=setTimeout(()=>{if(role!=="player")fail("Oyuna ulaşılamadı. PIN'i kontrol et ya da tekrar dene.")},12000);
+ peer.on("open",id=>{
+  myPeer=id;hostConn=peer.connect(PFX+code,{reliable:true});
+  hostConn.on("open",()=>{clearTimeout(tm);hostConn.send({t:"join",name:myName});role="player";joined=true;pin=code;$("joinBtn").disabled=false;homeMsg("");setConn("Bağlı · oyuncu");render()});
+  hostConn.on("data",d=>{if(!d||role!=="player")return;if(d.t==="state")apply(d.S);else if(d.t==="chat")addChat(d.m);else if(d.t==="chatlog"){chat=[];(d.L||[]).forEach(addChat);if(chatOpen)unread=0;drawChat()}});
+  hostConn.on("close",()=>{if(role==="player"){role=null;joined=false;S={phase:"closed",why:"lost"};setConn("—");render()}});
+ });
+ peer.on("error",e=>{clearTimeout(tm);if(role==="player")return;fail(e.type==="peer-unavailable"?"Bu PIN ile açık bir oyun yok.":"Bağlantı hatası ("+e.type+").")});
+}
+function drawPin(){
+ const url=location.href.split("#")[0]+"#"+pin;
+ $("pinBig").textContent=pin;$("joinUrl").textContent=url;$("pinBox").classList.remove("hide");
+ $("qr").innerHTML="";if(window.QRCode&&/^https?:/.test(location.protocol)){try{new QRCode($("qr"),{text:url,width:150,height:150,correctLevel:QRCode.CorrectLevel.M})}catch(e){}}
+}
+$("copyUrl").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($("joinUrl").textContent).then(()=>{$("copyUrl").textContent="Kopyalandı"},()=>{})};
+function startBcast(){clearInterval(bcast);bcast=setInterval(()=>{if(role!=="host")return;if(mode==="room"&&room)scan(room.peers());pub()},2500)}
+
+/* ---------- home actions ---------- */
+$("joinBtn").onclick=()=>{
+ if(!getName()){homeMsg("Önce takma adını yaz.");$("nm").focus();return}
+ if(mode==="room"){joined=true;room&&room.presence({name:myName,qid:null,ans:null}).catch(()=>{});render();return}
+ const code=$("pinIn").value.replace(/\D/g,"");if(code.length!==4){homeMsg("4 haneli PIN'i yaz.");$("pinIn").focus();return}
+ joinP2P(code);
+};
+$("pinIn").addEventListener("keydown",e=>{if(e.key==="Enter")$("joinBtn").click()});
+$("hostBtn").onclick=()=>{
+ const plays=$("hostPlays").checked;if(plays&&!getName()){homeMsg("");$("nm").focus();$("hostInfo").textContent="Sen de oynayacaksan önce takma adını yaz.";return}
+ joined=plays;
+ if(mode==="room"){role="host";myPeer=myPeer||"me";if(joined)room.presence({name:myName,qid:null,ans:null}).catch(()=>{});S={phase:"lobby"};startBcast();pub();return}
+ hostP2P();
+};
+$("soloBtn").onclick=()=>{if(!getName())myName="Ben";mode="solo";role="host";joined=true;myPeer="me";S={phase:"lobby"};setConn("Tek kişilik pratik");pub()};
+
+/* ---------- leaving ---------- */
+function armed(btn,fn){if(btn.dataset.arm){delete btn.dataset.arm;fn();return}btn.dataset.arm="1";const t=btn.textContent;btn.textContent="Emin misin? Tekrar bas";setTimeout(()=>{if(btn.dataset.arm){delete btn.dataset.arm;btn.textContent=t}},3000)}
+function goHome(){
+ chat=[];unread=0;chatOpen=false;drawChat();
+ clearInterval(bcast);H=null;role=null;joined=false;conns={};hostConn=null;myAns=null;myQid=null;S={phase:"lobby"};
+ if(peer){try{peer.destroy()}catch(e){}peer=null}
+ if(mode==="solo")mode=IN_ART?"room":"p2p";
+ $("pinBox").classList.add("hide");setConn(mode==="room"&&room?"Bağlı":"—");render();
+}
+function leave(){
+ if(role==="host"){
+  const bye={phase:"closed",why:"host"};
+  if(mode==="room"&&room){room.emit("state",bye).catch(()=>{});room.presence({name:null,qid:null,ans:null}).catch(()=>{})}
+  if(mode==="p2p")for(const c of Object.values(conns)){try{c.conn.send({t:"state",S:bye})}catch(e){}}
+  setTimeout(goHome,250);return;
+ }
+ if(mode==="room"&&room)room.presence({name:null,qid:null,ans:null}).catch(()=>{});
+ if(hostConn){try{hostConn.send({t:"leave"})}catch(e){}}
+ const r=role;role=null;setTimeout(goHome,200);
+}
+for(const id of ["exitLobby","exitPlay","exitEnd"])$(id).onclick=e=>armed(e.currentTarget,leave);
+$("homeBtn").onclick=goHome;
+
+/* ---------- host buttons ---------- */
+$("startBtn").onclick=()=>startGame();
+$("nextBtn").onclick=()=>{if(H)nextQ()};
+$("skipBtn").onclick=()=>reveal();
+$("endNow").onclick=e=>armed(e.currentTarget,()=>{if(H)finish()});
+$("againBtn").onclick=()=>{H=null;S={phase:"lobby"};pub()};
+
+/* ---------- player side ---------- */
+function apply(m){
+ if(!m||typeof m!=="object")return;
+ S=m;
+ if(m.phase==="q"){deadline=Date.now()+(+m.endsIn||0);if(m.qid!==myQid){myQid=m.qid;myAns=null}}
+ if(m.phase==="closed"&&role!=="host"){role=null;joined=false;if(peer){try{peer.destroy()}catch(e){}peer=null}}
+ render();
+}
+function answer(i){
+ if(S.phase!=="q"||myAns!==null||Date.now()>deadline||!joined)return;
+ myAns=i;
+ if(role==="host"&&H)record(myPeer,i,Date.now()-H.qStart);
+ if(mode==="room"&&room)room.presence({name:myName,qid:S.qid,ans:i}).catch(()=>{});
+ if(mode==="p2p"&&role==="player"&&hostConn)try{hostConn.send({t:"ans",qid:S.qid,ans:i})}catch(e){}
+ render();
+}
+$("opts").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(b)answer(+b.dataset.i)});
+document.addEventListener("keydown",e=>{if(S.phase==="q"&&!/INPUT/.test(document.activeElement.tagName)){const i="abcd1234".indexOf(e.key.toLowerCase());if(i>=0)answer(i%4)}});
+
+/* ---------- render ---------- */
+const VIEWS=["home","lobby","play","end","closed"];
+function show(id){for(const s of VIEWS)$(s).classList.toggle("hide",s!==id)}
+function boardRows(b,full){return(b||[]).map((r,i)=>`<tr class="${r.peer===myPeer?"me":""}"><td>${i+1}</td><td>${esc(r.name)}${r.peer===myPeer?" (sen)":""}</td><td class="n">${r.right}</td>${full?`<td class="n">${r.avg==null?"–":r.avg+" sn"}</td>`:""}<td class="n">${r.score}</td></tr>`).join("")||`<tr><td colspan="5" class="mute">Henüz puan yok.</td></tr>`}
+function view(){
+ if(S.phase==="closed")return"closed";
+ if(role!=="host"&&!joined)return"home";
+ return S.phase==="lobby"?"lobby":S.phase==="end"?"end":"play";
+}
+function exitLabel(){return role==="host"?(mode==="solo"?"Çık":"Oyunu kapat"):"Oyundan çık"}
+function render(){
+ const v=view();show(v);chatVis(v);
+ for(const id of ["exitLobby","exitPlay","exitEnd"])if(!$(id).dataset.arm)$(id).textContent=exitLabel();
+ if(v==="home"){
+  $("pinRow").classList.toggle("hide",mode==="room");
+  $("hostBtn").parentElement.querySelector("#hostBtn").classList.toggle("hide",!canHost);
+  if(mode==="room"&&!canHost)$("hostInfo").textContent="Oyunu bu sayfayı düzenleyebilen kişi kurar. Adını yazıp Katıl'a bas.";
+  return;
+ }
+ if(v==="closed"){
+  $("closedTitle").textContent=S.why==="lost"?"Bağlantı koptu":"Oyun kapandı";
+  $("closedMsg").textContent=S.why==="lost"?"Sunucuyla bağlantı kesildi. Aynı PIN ve aynı adla tekrar katılırsan puanın korunur.":"Sunucu oyunu kapattı. Teşekkürler!";
+  return;
+ }
+ if(v==="lobby"){
+  const ps=roster();$("pc").textContent=`(${ps.length})`;
+  $("plist").innerHTML=ps.map((p,i)=>`<span class="stm ${p.peer===myPeer?"me":""}"><i><b>${i+1}</b></i>${esc(p.name)}${p.peer===myPeer?" · sen":""}</span>`).join("")||`<span class="mute">Henüz kimse katılmadı.</span>`;
+  $("hostBox").classList.toggle("hide",role!=="host");
+  $("lobTitle").textContent=role==="host"?(mode==="solo"?"Pratik ayarları":"Oyun lobisi"):"Lobidesin";
+  $("waitMsg").textContent=role==="host"?(mode==="solo"?"Konuları ve süreyi seç, başlat.":mode==="p2p"?"Arkadaşların siteyi açıp PIN'i girince burada görünür.":"Arkadaşların bu sayfayı açıp adını yazınca burada görünür."):`${myName} olarak katıldın${pin?" · PIN "+pin:""}. Sunucunun oyunu başlatması bekleniyor…`;
+  $("pinBox").classList.toggle("hide",!(role==="host"&&mode==="p2p"));
+  return;
+ }
+ if(v==="end"){
+  const b=S.board||[];
+  const mx=Math.max(1,...b.map(r=>r.score)),slots=[[b[1],2,40],[b[0],1,220],[b[2],3,400]];
+  $("tanks").innerHTML=slots.map(([r,n,x])=>{const Ht=n===1?190:n===2?160:135,top=240-Ht,f=r?Math.max(0.04,r.score/mx):0,lv=(Ht-12)*f;
+   return`<g><path d="M${x} ${top+14}q80-28 160 0v${Ht-14}H${x}z" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.5"/>
+   <rect x="${x+4}" y="${240-4-lv}" width="152" height="${lv}" fill="var(--jet)"/><path d="M${x+4} ${240-4-lv}h152" stroke="var(--jetd)" stroke-width="2"/>
+   <text x="${x+80}" y="${top+42}" text-anchor="middle" font-family="Barlow Condensed" font-weight="700" font-size="30" fill="var(--ink)">${n}.</text>
+   <text x="${x+80}" y="${top+68}" text-anchor="middle" font-family="Barlow Condensed" font-weight="700" font-size="20" fill="var(--ink)">${r?esc(r.name.slice(0,14)):"—"}</text>
+   <text x="${x+80}" y="${top+90}" text-anchor="middle" font-family="Barlow" font-weight="600" font-size="15" fill="var(--ink)">${r?r.score+" puan":""}</text>
+   <text x="${x+80}" y="256" text-anchor="middle" font-family="Barlow Condensed" font-weight="700" font-size="14" fill="var(--mute)">TK-302${"ABC"[n-1]}</text></g>`}).join("");
+  $("final").innerHTML=boardRows(b,true);$("againBtn").classList.toggle("hide",role!=="host");return;
+ }
+ $("qcat").textContent=S.cat||"";const pf=$("pfdPlay").firstElementChild;if(pf)pf.dataset.u=UNIT[S.ck]||"all";$("qnum").textContent=`Soru ${(S.idx??0)+1} / ${S.total||"?"}`;
+ $("qtext").textContent=S.text||"";
+ const rev=S.phase==="reveal";
+ $("opts").innerHTML=(S.opts||[]).map((o,i)=>{let c=`opt o${i}`;if(rev){c+=i===S.correct?" right":" dim"}else if(myAns!==null&&i!==myAns)c+=" dim";if(myAns===i&&S.qid===myQid)c+=" pick";
+  return`<button class="${c}" data-i="${i}" ${rev||myAns!==null||!joined?"disabled":""}><span class="k"><b>${KEYS[i]}</b></span><span>${esc(o)}</span>${rev?`<span class="n">${(S.counts||[])[i]||0}</span>`:""}</button>`}).join("");
+ $("revealBox").classList.toggle("hide",!rev);
+ $("nextBtn").classList.toggle("hide",!(role==="host"&&rev));$("nextBtn").textContent=S.last?"Sonuçları göster":"Sonraki soru";
+ $("skipBtn").classList.toggle("hide",!(role==="host"&&S.phase==="q"));
+ $("endNow").classList.toggle("hide",!(role==="host"&&!S.last));
+ if(rev){
+  const r=(S.res||{})[myPeer];
+  $("status").classList.add("hide");
+  $("myRes").innerHTML=!joined?`<span class="mute">Sunucu ekranı</span>`:!r?`<span class="no">Cevap vermedin</span>`:r[1]>0?`<span class="ok">Doğru! +${r[1]} puan</span> <span class="mute" style="font-size:.6em">${r[2]} sn</span>`:`<span class="no">Yanlış</span> <span class="mute" style="font-size:.6em">${r[2]} sn</span>`;
+  $("exp").innerHTML=`<b>Doğru cevap: ${KEYS[S.correct]} · ${esc((S.opts||[])[S.correct])}</b><br>${esc(S.exp)}`;
+  $("board").innerHTML=boardRows((S.board||[]).slice(0,10),false);
+ }else{
+  $("status").classList.remove("hide");
+  $("status").textContent=!joined?`Sunucu ekranı · ${S.answered||0}/${S.np||0} oyuncu cevapladı.`:myAns!==null?`Cevabın kilitlendi (${KEYS[myAns]}). Diğerleri bekleniyor… ${S.answered||0}/${S.np||"?"} cevapladı.`:`Bir seçenek seç (klavyede A–D ya da 1–4). ${S.answered||0}/${S.np||"?"} cevapladı.`;
+ }
+ tick();
+}
+function tick(){
+ if(S.phase==="q"){const left=Math.max(0,deadline-Date.now());$("clock").textContent=Math.ceil(left/1000);$("barI").style.width=(100*left/(S.dur||1))+"%";$("gauge").classList.toggle("low",left<0.25*(S.dur||1))}
+ else{$("clock").textContent="";$("barI").style.width="0%"}
+}
+setInterval(tick,100);
+for(const [id,mini] of [["pfdHome",0],["pfdPlay",1]]){$(id).append($("pfdT").content.cloneNode(true));if(mini)$(id).firstElementChild.classList.add("mini")}
+drawSettings();render();
+
+/* ---------- artifact room mode ---------- */
+if(IN_ART)(async()=>{
+ const [r,u]=await Promise.all([window.claude.use("room").catch(()=>null),window.claude.use("user").catch(()=>null)]);
+ if(!r){mode="p2p";setConn("—");render();return}
+ room=r;
+ try{canHost=u?!!(await u.canEdit()):false}catch(e){canHost=false}
+ room.on("state",m=>{if(m.isMe&&m.sameTab)return;if(role==="host")return;if(!joined&&m.data&&m.data.phase!=="closed"){S=m.data;return}apply(m.data)});
+ room.on("chat",m=>{if(m.isMe&&m.sameTab)return;addChat(m.data)});
+ room.onPeers(ch=>{
+  const me=ch.peers.find(p=>p.isMe&&p.sameTab);if(me)myPeer=me.peer;
+  if(role==="host"){scan(ch.updated.concat(ch.joined));if(ch.joined.length||ch.left.length||ch.updated.length)pub()}
+  else if(view()==="lobby")render();
+ },()=>{});
+ room.onConnection(c=>setConn(c?"Bağlı":"Bağlanıyor…"),()=>{room=null;mode="p2p";setConn("—");render()});
+ render();
+})();
+}
+</script>
+</body>
+</html>
